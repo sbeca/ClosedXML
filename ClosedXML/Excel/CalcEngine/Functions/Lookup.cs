@@ -261,7 +261,8 @@ namespace ClosedXML.Excel.CalcEngine.Functions
                 if (rangeReference.Areas.Count > 1)
                     return XLError.NoValueAvailable;
 
-                var singleAreaRange = ctx.Worksheet.Range(rangeReference.Areas.Single());
+                var singleArea = rangeReference.Areas.Single();
+                var singleAreaRange = (singleArea.Worksheet ?? ctx.Worksheet).Range(singleArea);
                 // Reduce the amount of work we have to do by excluding any unused cells from the end of the range
                 var rangeAddressToUse = new XLRangeAddress((XLAddress)singleAreaRange.FirstCell().Address, (XLAddress)singleAreaRange.LastCellUsed().Address);
                 rangeArray = new ReferenceArray(rangeAddressToUse, ctx);

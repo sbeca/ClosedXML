@@ -422,6 +422,26 @@ namespace ClosedXML.Tests.Excel.CalcEngine
         }
 
         [Test]
+        public void Match_LookupRangeOnDifferentWorksheet()
+        {
+            using var wb = new XLWorkbook();
+            var data = wb.AddWorksheet("Data");
+            var main = wb.AddWorksheet("Main");
+            for (var i = 1; i <= 5; i++)
+            {
+                data.Cell(i, 1).Value = "K" + i;
+                data.Cell(i, 2).Value = i * 10;
+            }
+
+            main.Cell("A1").Value = "K3";
+            main.Cell("B1").FormulaA1 = "MATCH(A1,Data!A1:A5,0)";
+            main.Cell("B2").FormulaA1 = "INDEX(Data!B1:B5,MATCH(A1,Data!A1:A5,0))";
+
+            Assert.AreEqual(3, main.Cell("B1").Value.GetNumber());
+            Assert.AreEqual(30, main.Cell("B2").Value.GetNumber());
+        }
+
+        [Test]
         public void Match_Exceptions()
         {
             Assert.AreEqual(XLError.NoValueAvailable, ws.Evaluate(@"=MATCH(""Rep"", B2:I5)"));
